@@ -1,7 +1,7 @@
 # Schedule Risk & Early-Warning Engine
 
 ![CI](https://github.com/Aishamdawood/schedule-risk-engine/actions/workflows/ci.yml/badge.svg)
-**[Live demo](https://aishamdawood.github.io/schedule-risk-engine/)** · Python 3.10+ · MIT
+**[Live demo](https://aishamdawood.github.io/-schedule-risk-engine/)** · Python 3.10+ · MIT
 
 Critical-path and Monte Carlo analysis for EPC schedules. It finds the **true delay drivers** and
 raises **early warnings** (median drift, eroding float, hidden critical paths) by comparing a
