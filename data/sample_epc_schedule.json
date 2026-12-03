@@ -1,0 +1,158 @@
+{
+  "name": "Illustrative EPC process-unit schedule (synthetic)",
+  "unit": "days",
+  "activities": [
+    {
+      "id": "ENG",
+      "name": "Detailed engineering",
+      "optimistic": 60,
+      "most_likely": 80,
+      "pessimistic": 120,
+      "predecessors": []
+    },
+    {
+      "id": "PERM",
+      "name": "Permits and approvals",
+      "optimistic": 30,
+      "most_likely": 45,
+      "pessimistic": 90,
+      "predecessors": []
+    },
+    {
+      "id": "LL_PO",
+      "name": "Long-lead equipment PO",
+      "optimistic": 10,
+      "most_likely": 15,
+      "pessimistic": 30,
+      "predecessors": [
+        "ENG"
+      ]
+    },
+    {
+      "id": "LL_MFG",
+      "name": "Long-lead equipment manufacturing",
+      "optimistic": 120,
+      "most_likely": 160,
+      "pessimistic": 260,
+      "predecessors": [
+        "LL_PO"
+      ]
+    },
+    {
+      "id": "LL_SHIP",
+      "name": "Shipping and customs",
+      "optimistic": 20,
+      "most_likely": 30,
+      "pessimistic": 60,
+      "predecessors": [
+        "LL_MFG"
+      ]
+    },
+    {
+      "id": "BULK",
+      "name": "Bulk material procurement",
+      "optimistic": 40,
+      "most_likely": 60,
+      "pessimistic": 100,
+      "predecessors": [
+        "ENG"
+      ]
+    },
+    {
+      "id": "SITE",
+      "name": "Site preparation",
+      "optimistic": 20,
+      "most_likely": 30,
+      "pessimistic": 45,
+      "predecessors": [
+        "PERM"
+      ]
+    },
+    {
+      "id": "CIVIL",
+      "name": "Foundations and civil works",
+      "optimistic": 60,
+      "most_likely": 90,
+      "pessimistic": 150,
+      "predecessors": [
+        "SITE",
+        "ENG"
+      ]
+    },
+    {
+      "id": "STEEL",
+      "name": "Structural steel erection",
+      "optimistic": 40,
+      "most_likely": 55,
+      "pessimistic": 90,
+      "predecessors": [
+        "CIVIL",
+        "BULK"
+      ]
+    },
+    {
+      "id": "MECH",
+      "name": "Mechanical equipment installation",
+      "optimistic": 40,
+      "most_likely": 60,
+      "pessimistic": 110,
+      "predecessors": [
+        "STEEL",
+        "LL_SHIP"
+      ]
+    },
+    {
+      "id": "PIPE",
+      "name": "Piping fabrication and installation",
+      "optimistic": 60,
+      "most_likely": 80,
+      "pessimistic": 130,
+      "predecessors": [
+        "STEEL",
+        "BULK"
+      ]
+    },
+    {
+      "id": "EI",
+      "name": "Electrical and instrumentation",
+      "optimistic": 50,
+      "most_likely": 70,
+      "pessimistic": 120,
+      "predecessors": [
+        "MECH"
+      ]
+    },
+    {
+      "id": "TEST",
+      "name": "Pressure testing and flushing",
+      "optimistic": 15,
+      "most_likely": 20,
+      "pessimistic": 40,
+      "predecessors": [
+        "PIPE",
+        "MECH"
+      ]
+    },
+    {
+      "id": "COMM",
+      "name": "Pre-commissioning and commissioning",
+      "optimistic": 25,
+      "most_likely": 35,
+      "pessimistic": 70,
+      "predecessors": [
+        "EI",
+        "TEST"
+      ]
+    },
+    {
+      "id": "SAT",
+      "name": "Performance test and handover",
+      "optimistic": 10,
+      "most_likely": 15,
+      "pessimistic": 30,
+      "predecessors": [
+        "COMM"
+      ]
+    }
+  ]
+}

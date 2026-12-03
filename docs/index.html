@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schedule Risk &amp; Early-Warning Engine</title><meta name="description" content="Critical-path and Monte Carlo analysis that finds the real delay drivers and flags slippage before it reaches the critical path.">
+<style>
+:root{--bg:#fff;--fg:#14181f;--mut:#5b6573;--card:#f5f7fa;--line:#d9dee6;--acc:#0b6bcb;--acc2:#e8f1fc;--bad:#b42318;--ok:#067647;--warn:#b54708}
+@media(prefers-color-scheme:dark){:root{--bg:#0f141a;--fg:#e8ecf1;--mut:#9aa6b4;--card:#171e27;--line:#2a3441;--acc:#6cb2ff;--acc2:#16283d;--bad:#ff8a80;--ok:#5fd39a;--warn:#f4b266}}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:920px;margin:0 auto;padding:0 18px}
+header{padding:44px 0 26px;border-bottom:1px solid var(--line)}
+.eyebrow{color:var(--acc);font-weight:600;font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:8px 0 10px}
+h2{font-size:22px;margin:0 0 12px}h3{font-size:16px;margin:0 0 6px}
+.lead{color:var(--mut);font-size:18px;max-width:700px;margin:0 0 18px}
+.btn{display:inline-block;padding:9px 16px;border-radius:8px;border:1px solid var(--acc);color:var(--acc);text-decoration:none;font-weight:600;margin:0 8px 8px 0}
+.btn.p{background:var(--acc);color:var(--bg)}
+section{padding:30px 0;border-bottom:1px solid var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card,.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px}
+.card p{margin:0;color:var(--mut);font-size:15px}
+.controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:14px}
+label{display:flex;flex-direction:column;font-size:13px;color:var(--mut);gap:4px}
+select,input[type=number]{padding:8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:15px}
+input[type=range]{width:100%}
+table{width:100%;border-collapse:collapse;font-size:14px;margin:8px 0}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid var(--line)}th:first-child,td:first-child{text-align:left}
+.wide{overflow-x:auto}
+.tag{display:inline-block;padding:2px 10px;border-radius:99px;font-weight:700;font-size:13px;border:1px solid currentColor}
+.none,.ok{color:var(--ok)}.low,.warning{color:var(--warn)}.medium{color:var(--warn)}.high,.critical{color:var(--bad)}
+.chips span{display:inline-block;background:var(--acc2);color:var(--acc);border-radius:99px;padding:3px 11px;margin:0 6px 6px 0;font-size:13px;font-weight:600}
+svg{width:100%;height:auto;display:block}
+svg .bx{fill:var(--card);stroke:var(--line)}svg .bx.a{fill:var(--acc2);stroke:var(--acc)}
+svg text{fill:var(--fg);font:13px system-ui,sans-serif}svg text.s{fill:var(--mut);font-size:11.5px}
+svg .ar{stroke:var(--mut);stroke-width:1.5;fill:none}
+.bar{height:10px;border-radius:5px;background:var(--acc);opacity:.85}
+.note{color:var(--mut);font-size:13px}
+footer{padding:22px 0 40px;color:var(--mut);font-size:13px}
+</style></head><body>
+<header><div class="wrap"><div class="eyebrow">Capital projects · EPC delivery</div><h1>Schedule Risk &amp; Early-Warning Engine</h1>
+<p class="lead">Critical-path and Monte Carlo analysis that finds the real delay drivers and flags slippage before it reaches the critical path.</p>
+<a class="btn p" href="#demo">Try the demo</a><a class="btn" href="https://github.com/Aishamdawood/schedule-risk-engine">View on GitHub</a>
+<a class="btn" href="https://github.com/Aishamdawood/schedule-risk-engine#readme">Read the README</a></div></header>
+<main class="wrap">
+<section><h2>What it does</h2><div class="grid"><div class="card"><h3>Beyond the critical path</h3><p>A single most-likely schedule hides merge bias. Monte Carlo shows the chance of hitting a date, not one number.</p></div><div class="card"><h3>True delay drivers</h3><p>Criticality index and duration correlation rank which activities actually drive the finish date.</p></div><div class="card"><h3>Early warnings</h3><p>Compares a baseline with a status update and flags drift, eroding float and hidden critical paths weeks early.</p></div></div></section>
+<section id="demo"><h2>Interactive demo</h2><div class="panel"><div class="controls">
+<label>Long-lead manufacturing delay: <b><span id="llv">0</span> days</b><input id="ll" type="range" min="0" max="120" value="0"></label>
+<label>Civil works delay: <b><span id="cvv">0</span> days</b><input id="cv" type="range" min="0" max="100" value="0"></label>
+<label>Deadline: <b>day <span id="dlv">560</span></b><input id="dl" type="range" min="450" max="700" value="560"></label></div>
+<p><button class="btn" id="upd" style="background:none;cursor:pointer">Load sample status update (approx.)</button>
+<button class="btn" id="rst" style="background:none;cursor:pointer">Reset to baseline</button></p>
+<div id="out"></div></div>
+<p class="note">Runs 4,000 Monte Carlo iterations in your browser on a 15-activity synthetic EPC schedule. Sliders shift an activity's three-point durations; early warnings compare against the unshifted baseline.</p></section>
+<section><h2>Architecture</h2><svg viewBox="0 0 860 240" role="img" aria-label="Schedule risk engine architecture"><defs><marker id="h" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4 0 8z" style="fill:var(--mut)"/></marker></defs><line class="ar" x1="150" y1="60" x2="185" y2="110" marker-end="url(#h)"/><line class="ar" x1="150" y1="180" x2="185" y2="130" marker-end="url(#h)"/><line class="ar" x1="325" y1="110" x2="360" y2="60" marker-end="url(#h)"/><line class="ar" x1="325" y1="130" x2="360" y2="180" marker-end="url(#h)"/><line class="ar" x1="500" y1="60" x2="535" y2="110" marker-end="url(#h)"/><line class="ar" x1="500" y1="180" x2="535" y2="130" marker-end="url(#h)"/><line class="ar" x1="675" y1="120" x2="710" y2="120" marker-end="url(#h)"/><rect class="bx" x="10" y="30" width="140" height="60" rx="8"/><text x="80.0" y="55" text-anchor="middle" style="font-weight:600">Schedule JSON</text><text class="s" x="80.0" y="74" text-anchor="middle">3-point durations</text><rect class="bx" x="10" y="150" width="140" height="60" rx="8"/><text x="80.0" y="175" text-anchor="middle" style="font-weight:600">Status update</text><text class="s" x="80.0" y="194" text-anchor="middle">revised durations</text><rect class="bx" x="185" y="90" width="140" height="60" rx="8"/><text x="255.0" y="115" text-anchor="middle" style="font-weight:600">Validation</text><text class="s" x="255.0" y="134" text-anchor="middle">NetworkX DAG · cycles</text><rect class="bx" x="360" y="30" width="140" height="60" rx="8"/><text x="430.0" y="55" text-anchor="middle" style="font-weight:600">CPM</text><text class="s" x="430.0" y="74" text-anchor="middle">float · critical path</text><rect class="bx" x="360" y="150" width="140" height="60" rx="8"/><text x="430.0" y="175" text-anchor="middle" style="font-weight:600">Monte Carlo</text><text class="s" x="430.0" y="194" text-anchor="middle">NumPy · triangular</text><rect class="bx a" x="535" y="90" width="140" height="60" rx="8"/><text x="605.0" y="115" text-anchor="middle" style="font-weight:600">Risk report</text><text class="s" x="605.0" y="134" text-anchor="middle">P50/P80 · criticality</text><rect class="bx a" x="710" y="90" width="140" height="60" rx="8"/><text x="780.0" y="115" text-anchor="middle" style="font-weight:600">Early warnings</text><text class="s" x="780.0" y="134" text-anchor="middle">drift · hidden critical</text></svg></section>
+<section><h2>Technology</h2><div class="chips"><span>Python 3.10+</span><span>NumPy (vectorized simulation)</span><span>pandas</span><span>NetworkX</span><span>Triangular / PERT-style inputs</span><span>pytest</span><span>ruff</span><span>GitHub Actions</span><span>Vanilla JS demo</span></div></section>
+</main>
+<footer><div class="wrap">Demo schedule is synthetic and illustrative, not a real project.<br>Built by Aisha M. Dawood · <a href="https://github.com/Aishamdawood/schedule-risk-engine" style="color:var(--acc)">github.com/Aishamdawood/schedule-risk-engine</a></div></footer>
+<script>
+const A0=[["ENG","Detailed engineering",60,80,120,[]],["BULK","Bulk material procurement",40,60,100,["ENG"]],["LL_PO","Long-lead equipment PO",10,15,30,["ENG"]],["LL_MFG","Long-lead equipment manufacturing",120,160,260,["LL_PO"]],["LL_SHIP","Shipping and customs",20,30,60,["LL_MFG"]],["PERM","Permits and approvals",30,45,90,[]],["SITE","Site preparation",20,30,45,["PERM"]],["CIVIL","Foundations and civil works",60,90,150,["SITE","ENG"]],["STEEL","Structural steel erection",40,55,90,["CIVIL","BULK"]],["MECH","Mechanical equipment installation",40,60,110,["STEEL","LL_SHIP"]],["EI","Electrical and instrumentation",50,70,120,["MECH"]],["PIPE","Piping fabrication and installation",60,80,130,["STEEL","BULK"]],["TEST","Pressure testing and flushing",15,20,40,["PIPE","MECH"]],["COMM","Pre-commissioning and commissioning",25,35,70,["EI","TEST"]],["SAT","Performance test and handover",10,15,30,["COMM"]]];
+function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function tri(u,a,c,b){if(b===a)return c;const F=(c-a)/(b-a);return u<F?a+Math.sqrt(u*(b-a)*(c-a)):b-Math.sqrt((1-u)*(b-a)*(b-c));}
+function shift(acts,d){return acts.map(a=>d[a[0]]?[a[0],a[1],a[2]+d[a[0]],a[3]+d[a[0]],a[4]+d[a[0]],a[5]]:a);}
+function cpm(acts){const n=acts.length,ix={};acts.forEach((a,i)=>ix[a[0]]=i);const es=[],ef=[],succ=acts.map(()=>[]);
+acts.forEach((a,i)=>{es[i]=Math.max(0,...a[5].map(p=>ef[ix[p]]));ef[i]=es[i]+a[3];a[5].forEach(p=>succ[ix[p]].push(i));});
+const end=Math.max(...ef),ls=[],fl=[];for(let i=n-1;i>=0;i--){const lf=succ[i].length?Math.min(...succ[i].map(j=>ls[j])):end;ls[i]=lf-acts[i][3];fl[i]=ls[i]-es[i];}
+return {end,fl};}
+function sim(acts,N,seed){const n=acts.length,ix={};acts.forEach((a,i)=>ix[a[0]]=i);const r=mulberry(seed);
+const hs=new Array(n).fill(false);acts.forEach(a=>a[5].forEach(p=>hs[ix[p]]=true));const sinks=[];hs.forEach((v,i)=>{if(!v)sinks.push(i)});
+const fin=new Float64Array(n),drv=new Int16Array(n),crit=new Float64Array(n),finish=[],D=[];
+for(let it=0;it<N;it++){const du=new Float64Array(n);
+for(let i=0;i<n;i++){const a=acts[i];du[i]=tri(r(),a[2],a[3],a[4]);let s=0,d=-1;
+for(const p of a[5]){const j=ix[p];if(d<0||fin[j]>s){s=fin[j];d=j;}}fin[i]=s+du[i];drv[i]=d;}
+let e=sinks[0];for(const k of sinks)if(fin[k]>fin[e])e=k;finish.push(fin[e]);for(let c=e;c>=0;c=drv[c])crit[c]++;D.push(du);}
+const mf=finish.reduce((x,y)=>x+y,0)/N,sf=Math.sqrt(finish.reduce((x,y)=>x+(y-mf)**2,0)/N);
+const corr=acts.map((_,i)=>{let m=0;for(const d of D)m+=d[i];m/=N;let c=0,v=0;D.forEach((d,k)=>{c+=(d[i]-m)*(finish[k]-mf);v+=(d[i]-m)**2;});v=Math.sqrt(v/N);return v>0?c/N/(v*sf):0;});
+const sorted=[...finish].sort((x,y)=>x-y),q=p=>sorted[Math.min(N-1,Math.floor(p/100*N))];
+return {finish,sorted,p50:q(50),p80:q(80),p90:q(90),ci:Array.from(crit,x=>x/N),corr};}
+
+const $=id=>document.getElementById(id);const N=4000,SEED=11;
+let base=null;
+function analyze(){const d={LL_MFG:+$("ll").value,CIVIL:+$("cv").value},dl=+$("dl").value;
+$("llv").textContent=d.LL_MFG;$("cvv").textContent=d.CIVIL;$("dlv").textContent=dl;
+if(!base)base=sim(A0,N,SEED);const acts=shift(A0,d),r=sim(acts,N,SEED),c=cpm(acts);
+const pon=r.finish.filter(x=>x<=dl).length/N;
+const rows=acts.map((a,i)=>({id:a[0],name:a[1],ci:r.ci[i],co:r.corr[i],fl:c.fl[i]})).sort((x,y)=>y.ci-x.ci||y.co-x.co);
+const al=[];
+if(pon<.2)al.push(["critical","DEADLINE_RISK",`Only ${(pon*100).toFixed(0)}% chance of finishing by day ${dl}.`]);
+else if(pon<.5)al.push(["warning","DEADLINE_RISK",`Only ${(pon*100).toFixed(0)}% chance of finishing by day ${dl}.`]);
+const dr=r.p50-base.p50;if(dr>=30)al.push(["critical","P50_DRIFT",`Median finish moved ${dr.toFixed(0)} days later.`]);else if(dr>=10)al.push(["warning","P50_DRIFT",`Median finish moved ${dr.toFixed(0)} days later.`]);
+rows.forEach(x=>{if(x.ci>=.25&&x.fl>.5)al.push(["warning","HIDDEN_CRITICAL",`${x.id} (${x.name}) is critical in ${(x.ci*100).toFixed(0)}% of simulations but shows ${x.fl.toFixed(0)} days of float in the deterministic plan.`]);});
+const lo=r.sorted[0],hi=r.sorted[N-1],B=36,bins=new Array(B).fill(0);r.finish.forEach(x=>bins[Math.min(B-1,Math.floor((x-lo)/(hi-lo+1e-9)*B))]++);
+const mx=Math.max(...bins),px=x=>((x-lo)/(hi-lo)*600).toFixed(1);
+const hist=`<svg viewBox="0 0 600 130">${bins.map((b,i)=>`<rect x="${i*600/B+1}" y="${120-b/mx*110}" width="${600/B-2}" height="${b/mx*110}" style="fill:var(--acc);opacity:.7"/>`).join("")}
+<line x1="${px(Math.min(Math.max(dl,lo),hi))}" x2="${px(Math.min(Math.max(dl,lo),hi))}" y1="0" y2="120" style="stroke:var(--bad);stroke-width:2"/>
+<text x="2" y="128" class="s">day ${lo.toFixed(0)}</text><text x="598" y="128" text-anchor="end" class="s">day ${hi.toFixed(0)}</text></svg>`;
+const col=pon>=.5?"ok":pon>=.2?"warning":"critical";
+$("out").innerHTML=`<table><tr><th>Most-likely (CPM)</th><th>P50</th><th>P80</th><th>P90</th><th>On time by day ${dl}</th></tr>
+<tr><td>day ${c.end.toFixed(0)}</td><td>${r.p50.toFixed(0)}</td><td>${r.p80.toFixed(0)}</td><td>${r.p90.toFixed(0)}</td><td><span class="tag ${col}">${(pon*100).toFixed(0)}%</span></td></tr></table>
+<p class="note" style="margin:8px 0 2px">Distribution of simulated project duration (red line = deadline)</p>${hist}
+<div class="wide"><table><tr><th>Top schedule drivers</th><th>Criticality</th><th>Dur. corr</th><th>Float (d)</th></tr>
+${rows.slice(0,8).map(x=>`<tr><td>${x.id} · ${x.name}</td><td>${(x.ci*100).toFixed(0)}%</td><td>${x.co.toFixed(2)}</td><td>${x.fl.toFixed(0)}</td></tr>`).join("")}</table></div>
+<h3 style="margin-top:14px">Early warnings</h3>${al.length?al.map(a=>`<p style="margin:4px 0"><span class="tag ${a[0]}">${a[0].toUpperCase()}</span> <b>${a[1]}</b>: ${a[2]}</p>`).join(""):'<p class="note">No warnings.</p>'}`;}
+["ll","cv","dl"].forEach(i=>$(i).addEventListener("input",analyze));
+$("upd").addEventListener("click",()=>{$("ll").value=30;$("cv").value=75;analyze();});
+$("rst").addEventListener("click",()=>{$("ll").value=0;$("cv").value=0;analyze();});analyze();
+</script></body></html>

@@ -1,0 +1,15 @@
+{
+  "description": "Status update: vendor reports manufacturing delay; civil works running long due to site access issues",
+  "updates": {
+    "LL_MFG": {
+      "optimistic": 150,
+      "most_likely": 190,
+      "pessimistic": 290
+    },
+    "CIVIL": {
+      "optimistic": 120,
+      "most_likely": 165,
+      "pessimistic": 240
+    }
+  }
+}
